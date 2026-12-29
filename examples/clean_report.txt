@@ -1,0 +1,6 @@
+readme-link-check · 4 file(s) · 28 link(s) · 17 anchor(s) checked · root examples/clean_docs
+
+No broken links, anchors, images or URLs found.
+
+Summary: no findings · threshold: high
+Result: PASS

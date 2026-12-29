@@ -1,0 +1,218 @@
+{
+  "tool": "readme-link-check",
+  "version": "0.1.0",
+  "root": "examples/broken_docs",
+  "fail_on": "high",
+  "files_checked": 4,
+  "links_checked": 41,
+  "anchors_checked": 19,
+  "total_findings": 20,
+  "counts": {
+    "high": 5,
+    "medium": 11,
+    "low": 4
+  },
+  "passed": false,
+  "findings": [
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 33,
+      "column": 27,
+      "rule": "RL001",
+      "name": "broken-link",
+      "severity": "high",
+      "target": "docs/changelog.md",
+      "message": "relative link target does not exist: docs/changelog.md"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 34,
+      "column": 25,
+      "rule": "RL003",
+      "name": "broken-anchor",
+      "severity": "medium",
+      "target": "#no-such-section",
+      "message": "no heading or HTML anchor '#no-such-section' in this file"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 35,
+      "column": 36,
+      "rule": "RL003",
+      "name": "broken-anchor",
+      "severity": "medium",
+      "target": "docs/guide.md#없는-섹션",
+      "message": "no heading or HTML anchor '#없는-섹션' in 'docs/guide.md'"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 36,
+      "column": 16,
+      "rule": "RL004",
+      "name": "empty-link",
+      "severity": "medium",
+      "target": "\"still empty\"",
+      "message": "empty link destination"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 37,
+      "column": 17,
+      "rule": "RL004",
+      "name": "empty-link",
+      "severity": "medium",
+      "target": "",
+      "message": "empty link destination"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 38,
+      "column": 19,
+      "rule": "RL002",
+      "name": "broken-image",
+      "severity": "high",
+      "target": "assets/architecture.png",
+      "message": "relative image target does not exist: assets/architecture.png"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 39,
+      "column": 28,
+      "rule": "RL007",
+      "name": "image-missing-alt",
+      "severity": "low",
+      "target": "assets/logo.svg",
+      "message": "image has no alt text"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 40,
+      "column": 29,
+      "rule": "RL005",
+      "name": "malformed-url",
+      "severity": "medium",
+      "target": "https://",
+      "message": "malformed URL: missing host name"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 40,
+      "column": 50,
+      "rule": "RL005",
+      "name": "malformed-url",
+      "severity": "medium",
+      "target": "http:/example.com/path",
+      "message": "malformed URL: 'http:' links must start with 'http://'"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 40,
+      "column": 87,
+      "rule": "RL005",
+      "name": "malformed-url",
+      "severity": "medium",
+      "target": "htps://example.com",
+      "message": "unknown URL scheme 'htps:' — did you mean 'https://'?"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 40,
+      "column": 122,
+      "rule": "RL005",
+      "name": "malformed-url",
+      "severity": "medium",
+      "target": "www.example.com",
+      "message": "malformed external URL: missing scheme (write 'https://www.example.com')"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 41,
+      "column": 38,
+      "rule": "RL001",
+      "name": "broken-link",
+      "severity": "high",
+      "target": "docs/legacy-notes.md",
+      "message": "relative link target does not exist: docs/legacy-notes.md"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 42,
+      "column": 24,
+      "rule": "RL006",
+      "name": "case-mismatch",
+      "severity": "low",
+      "target": "readme.md",
+      "message": "path exists only with different letter case: 'README.md'"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 42,
+      "column": 48,
+      "rule": "RL006",
+      "name": "case-mismatch",
+      "severity": "low",
+      "target": "assets/Logo.svg",
+      "message": "path exists only with different letter case: 'assets/logo.svg'"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 43,
+      "column": 33,
+      "rule": "RL001",
+      "name": "broken-link",
+      "severity": "high",
+      "target": "/LICENSE",
+      "message": "root-relative link target does not exist: LICENSE"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 44,
+      "column": 33,
+      "rule": "RL008",
+      "name": "path-outside-root",
+      "severity": "low",
+      "target": "../clean_docs/README.md",
+      "message": "relative link escapes the root directory 'examples/broken_docs': ../clean_docs/README.md"
+    },
+    {
+      "file": "examples/broken_docs/README.md",
+      "line": 56,
+      "column": 22,
+      "rule": "RL003",
+      "name": "broken-anchor",
+      "severity": "medium",
+      "target": "#setup-3",
+      "message": "no heading or HTML anchor '#setup-3' in this file"
+    },
+    {
+      "file": "examples/broken_docs/docs/guide.md",
+      "line": 20,
+      "column": 61,
+      "rule": "RL003",
+      "name": "broken-anchor",
+      "severity": "medium",
+      "target": "#custom-anchorx",
+      "message": "no heading or HTML anchor '#custom-anchorx' in this file"
+    },
+    {
+      "file": "examples/broken_docs/docs/guide.md",
+      "line": 21,
+      "column": 60,
+      "rule": "RL003",
+      "name": "broken-anchor",
+      "severity": "medium",
+      "target": "install.md#설치-단계-9",
+      "message": "no heading or HTML anchor '#설치-단계-9' in 'docs/install.md'"
+    },
+    {
+      "file": "examples/broken_docs/docs/install.md",
+      "line": 22,
+      "column": 1,
+      "rule": "RL002",
+      "name": "broken-image",
+      "severity": "high",
+      "target": "diagram.png",
+      "message": "relative image target does not exist: docs/diagram.png"
+    }
+  ]
+}

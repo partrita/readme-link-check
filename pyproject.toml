@@ -1,0 +1,70 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "readme-link-check"
+version = "0.1.0"
+description = "Offline CI checker for README and Markdown docs: broken relative links, missing anchors (#heading-slug), missing images, empty links and malformed external URLs. Code fences and inline code are skipped, GitHub-style heading slugs (Korean included) are supported. Zero dependencies."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Kim Taeyun" }]
+keywords = [
+    "readme",
+    "markdown",
+    "links",
+    "link-checker",
+    "anchors",
+    "ci",
+    "documentation",
+    "github",
+    "lint",
+    "cli",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Documentation",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Text Processing :: Markup :: Markdown",
+    "Topic :: Utilities",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+readme-link-check = "readme_link_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/partrita/readme-link-check"
+Repository = "https://github.com/partrita/readme-link-check"
+Issues = "https://github.com/partrita/readme-link-check/issues"
+Changelog = "https://github.com/partrita/readme-link-check/releases"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/readme_link_check"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
