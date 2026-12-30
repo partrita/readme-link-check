@@ -1,4 +1,4 @@
-# GitHub Actions CI workflow.
+# GitHub Actions CI workflow (Rust, v0.2.0).
 # Kept under ci/ because the Pickle GitHub App has no 'workflows' write permission.
 # Copy this file to .github/workflows/ci.yml (GitHub web UI or a token with workflow scope) to enable it.
 name: CI
@@ -15,45 +15,69 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
+          components: rustfmt, clippy
 
-      - name: Install
-        run: python -m pip install -e ".[dev]"
+      - uses: Swatinem/rust-cache@v2
 
-      - name: Lint
-        run: ruff check .
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
 
       - name: Test
-        run: pytest
+        run: cargo test --locked
 
-      - name: Dogfood (the bundled demo must reproduce the committed reports)
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Smoke-test the CLI exit codes
         run: |
-          bash examples/run_demo.sh
-          git diff --exit-code -- examples/ || (echo "::error::examples/ reports are stale — rerun examples/run_demo.sh"; exit 1)
+          BIN=target/release/readme-link-check
+          $BIN version
+          set +e
+          $BIN check examples/broken_docs >/dev/null; echo "broken exit=$? (expect 1)"
+          $BIN check examples/clean_docs >/dev/null; echo "clean exit=$? (expect 0)"
+          $BIN check examples/broken_docs --fail-on medium >/dev/null; echo "broken medium exit=$? (expect 1)"
+          $BIN check examples/clean_docs --ignore 'docs/*' >/dev/null; echo "ignore exit=$? (expect 0)"
+          $BIN check no-such.md 2>/dev/null; echo "missing path exit=$? (expect 2)"
+          $BIN check ci/ci.yml 2>/dev/null; echo "non-markdown exit=$? (expect 2)"
+          $BIN check . --format xml 2>/dev/null; echo "bad format exit=$? (expect 2)"
+          $BIN rules >/dev/null; echo "rules exit=$? (expect 0)"
+          $BIN check README.md CHANGELOG.md >/dev/null; echo "self-check exit=$? (expect 0)"
+          set -e
 
-      - name: Self-check this repository's README and CHANGELOG
-        run: readme-link-check check README.md CHANGELOG.md
+      - name: Dogfood (the committed example reports must reproduce byte-for-byte)
+        run: |
+          README_LINK_CHECK_BIN=target/release/readme-link-check bash examples/run_demo.sh
+          git diff --exit-code -- examples/ || (echo "::error::examples/ reports are stale - run examples/run_demo.sh"; exit 1)
 
-  build:
+  build-static:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          python-version: "3.12"
-      - run: python -m pip install build
-      - run: python -m build
+          targets: x86_64-unknown-linux-musl
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build static musl binary
+        run: cargo build --release --locked --target x86_64-unknown-linux-musl
+
+      - name: Smoke-test the static binary
+        run: |
+          BIN=target/x86_64-unknown-linux-musl/release/readme-link-check
+          $BIN version
+          file $BIN
+
       - uses: actions/upload-artifact@v7
         with:
-          name: dist
-          path: dist/
+          name: readme-link-check-x86_64-unknown-linux-musl
+          path: target/x86_64-unknown-linux-musl/release/readme-link-check

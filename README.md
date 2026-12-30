@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/partrita/readme-link-check/actions/workflows/ci.yml/badge.svg)](https://github.com/partrita/readme-link-check/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/v/release/partrita/readme-link-check?color=blue)](https://github.com/partrita/readme-link-check/releases)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg?logo=python&logoColor=white)](pyproject.toml)
-[![dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](pyproject.toml)
+[![Rust 1.80+](https://img.shields.io/badge/rust-1.80%2B-orange.svg?logo=rust&logoColor=white)](Cargo.toml)
+[![dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen.svg)](Cargo.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-**Catch every broken link in your README in under a second — offline, with no network calls, and without a single false alarm from a code block.**
+**Catch every broken link in your README in a few milliseconds — a single static binary, offline, no network calls, and without a single false alarm from a code block.**
 
-`readme-link-check` is a zero-dependency Python 3.10+ CLI and CI gate for README and Markdown docs. It checks the things that actually break
+`readme-link-check` is a zero-dependency Rust CLI and CI gate for README and Markdown docs. It checks the things that actually break
 when a document is read on GitHub:
 
 - **broken relative links** — `[guide](docs/guide.md)` when the file is gone, and root-relative `/docs/guide.md` paths;
@@ -17,27 +17,33 @@ when a document is read on GitHub:
 - **empty links** — `[text]()` / `![alt]()` / `[text]( "title only")`;
 - **malformed external URLs** — `https://`, `http:/example.com`, `htps://example.com`, `https//x.com`, `www.example.com` without a scheme, spaces, bad ports, `javascript:`.
 
-- **Zero runtime dependencies** — Python 3.10+ standard library only
+- **One static binary, zero runtime dependencies** — pure Rust, only the `regex` crate; links statically with musl (2.0 MB stripped), no Python, no libc
 - **Offline by design** — external URLs are format-checked only; nothing is ever fetched
 - **Code-aware** — fenced blocks (```` ``` ```` and `~~~`), inline code spans and HTML comments are skipped exactly
 - **CI-ready** — `0` clean · `1` findings at/above `--fail-on` · `2` error; `text`, `markdown` (Step Summary) and `json` reports
 - **Deterministic** — findings are sorted by file, line, column, rule, so `git diff --exit-code` is a clean CI dogfood test
+- **6–7× faster than the Python v0.1.0** on a 640-file docs tree (see the benchmark below)
 
 ## Install
 
-No install needed — run straight from git with [`uvx`](https://docs.astral.sh/uv/):
+Download the static `x86_64-unknown-linux-musl` binary from the [latest release](https://github.com/partrita/readme-link-check/releases/latest):
 
 ```bash
-uvx --from git+https://github.com/partrita/readme-link-check \
-  readme-link-check check .
+curl -fsSL -o readme-link-check \
+  https://github.com/partrita/readme-link-check/releases/download/v0.2.0/readme-link-check-x86_64-unknown-linux-musl
+chmod +x readme-link-check
+./readme-link-check version
 ```
 
-Or install it:
+Or build from source (Rust 1.80+):
 
 ```bash
-pip install git+https://github.com/partrita/readme-link-check
-# PyPI release is planned — until then install from git (or clone + pip install -e .)
+cargo install --git https://github.com/partrita/readme-link-check --tag v0.2.0
+# or from a clone:
+cargo build --release            # target/release/readme-link-check
 ```
+
+The v0.1.0 Python implementation stays available in git history at tag `v0.1.0`.
 
 ## Quick start
 
@@ -161,7 +167,7 @@ $ echo $?
 ```json
 {
   "tool": "readme-link-check",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "root": "examples/broken_docs",
   "fail_on": "high",
   "files_checked": 4,
@@ -265,6 +271,25 @@ is reported as RL008, because GitHub cannot serve it from the repository view ei
 With the defaults, broken files/images (`high`) fail the build while broken anchors, malformed URLs (`medium`) and case
 mismatches (`low`) are still printed. Use `--fail-on medium` or `--fail-on low` to make them blocking.
 
+## Benchmark: Rust v0.2.0 vs Python v0.1.0
+
+Warm median of 3 runs (Python 3.12 vs the static release binary), byte-identical output on every case.
+Synthetic docs tree: `site_big` = 642 Markdown files (1.34 MB, 600 docs with cross-file links, Korean anchors, duplicate
+headings, fences, reference links and ~25% documents with deliberate findings), `site_clean` = 442 files (0.89 MB) with
+zero findings.
+
+| Workload | Python v0.1.0 | Rust v0.2.0 | Speed-up |
+|---|---:|---:|---:|
+| `check site_big` (text, 128 KB output) | 2.064 s | 0.328 s | **6.29×** |
+| `check site_big --format json` | 2.073 s | 0.338 s | **6.14×** |
+| `check site_big --format markdown` | 2.069 s | 0.338 s | **6.13×** |
+| `check site_big --fail-on medium --format json` | 2.003 s | 0.326 s | **6.14×** |
+| `check site_big --ignore 'vendor/*' --format json` | 2.033 s | 0.325 s | **6.26×** |
+| `check site_big --format markdown --output out.md` | 2.037 s | 0.329 s | **6.20×** |
+| `check site_clean` (text, 0 findings) | 1.196 s | 0.171 s | **6.98×** |
+| `rules` | 0.036 s | 0.0005 s | **66.4×** |
+| `version` (process startup) | 0.039 s | 0.0006 s | **67.2×** |
+
 ## Examples
 
 | Path | What it is |
@@ -292,27 +317,29 @@ git add .github/workflows/ci.yml && git commit -m "ci: add workflow" && git push
 
 or in the GitHub web UI: **Add file → Create new file →** `.github/workflows/ci.yml` → paste the contents of [`ci/ci.yml`](ci/ci.yml).
 
-It runs on Python 3.10, 3.11, 3.12 and 3.13: `ruff check .`, `pytest`, the bundled demo (regenerating every committed report and
-failing on any diff), and a `python -m build` sdist/wheel job.
+It runs on stable Rust: `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, the bundled demo (regenerating every
+committed report and failing on any diff), and a static `x86_64-unknown-linux-musl` build job.
 
 A minimal gate inside an existing workflow:
 
 ```yaml
 - name: Check README links (offline)
   run: |
-    pip install git+https://github.com/partrita/readme-link-check
-    readme-link-check check . --fail-on high --format markdown --output link-report.md
+    curl -fsSL -o readme-link-check \
+      https://github.com/partrita/readme-link-check/releases/download/v0.2.0/readme-link-check-x86_64-unknown-linux-musl
+    chmod +x readme-link-check
+    ./readme-link-check check . --fail-on high --format markdown --output link-report.md
     cat link-report.md >> "$GITHUB_STEP_SUMMARY"
 ```
 
 ## Development
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"
-pytest            # 149 tests
-ruff check .
-python -m build  # or: uv build
+cargo build --release          # target/release/readme-link-check
+cargo test                     # 62 tests
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
+bash examples/run_demo.sh
 ```
 
 ## License

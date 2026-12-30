@@ -1,0 +1,44 @@
+[package]
+name = "readme-link-check"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Offline CI checker for README and Markdown docs: broken relative links, missing anchors (#heading-slug), missing images, empty links and malformed external URLs. Pure Rust, single static binary."
+readme = "README.md"
+license = "MIT"
+authors = ["Taeyoon Kim <partrita@users.noreply.github.com>"]
+repository = "https://github.com/partrita/readme-link-check"
+keywords = [
+    "readme",
+    "markdown",
+    "links",
+    "link-checker",
+    "anchors",
+    "ci",
+    "documentation",
+    "github",
+    "lint",
+    "cli",
+]
+categories = ["command-line-utilities", "text-processing"]
+
+[lib]
+name = "readme_link_check"
+path = "src/lib.rs"
+
+[[bin]]
+name = "readme-link-check"
+path = "src/main.rs"
+
+[dependencies]
+# Pure-Rust regex engine (no C compiler / proc-macro crates) so the binary builds and
+# links statically with musl out of the box. Everything else (Markdown scanner, GitHub
+# slugs, path logic, JSON serializer) is in-crate.
+regex = "=1.13.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -8,8 +8,10 @@ if [ -n "${README_LINK_CHECK_BIN:-}" ]; then
   BIN="$README_LINK_CHECK_BIN"
 elif command -v readme-link-check >/dev/null 2>&1; then
   BIN="readme-link-check"
+elif [ -x target/release/readme-link-check ]; then
+  BIN="target/release/readme-link-check"
 else
-  BIN="python3 -m readme_link_check"
+  BIN="cargo run --quiet --release --"
 fi
 
 # shellcheck disable=SC2086

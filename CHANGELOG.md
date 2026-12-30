@@ -2,6 +2,35 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-30
+
+### Changed
+
+- **Rewritten in pure Rust** — the CLI is now a single statically linked binary (x86_64 Linux musl, 2,046,136 B / 2.05 MB,
+  stripped, static-pie) with only the pure-Rust `regex =1.13.2` crate (6 packages in `Cargo.lock`); no Python runtime, no
+  C compiler, no libc needed. The v0.1.0 Python implementation remains in git history at tag `v0.1.0`.
+- CLI parity preserved 1:1: `check`, `rules`, `version`, `--version`, `--help`, verbatim argparse help texts, argparse
+  error messages (`readme-link-check: error: …` + `Try 'readme-link-check --help'.`), stderr notes and exit codes
+  (`0` clean · `1` findings at/above `--fail-on` · `2` error). Verified by a **Python-vs-Rust parity harness: 133/133
+  cases byte-identical** (stdout, stderr, exit code and generated `--output` files; 0 mismatches) covering the argparse
+  surface, every rule, slugs, fences, inline code, HTML comments, reference links, URL validation, path resolution,
+  `--root`, `--ignore`, percent-encoding, case mismatch, CRLF/BOM/invalid-UTF-8 inputs, symlinked paths and the committed
+  examples.
+- In-crate components replacing the Python standard library: GitHub-style heading slugs (`src/slug.rs`, including a
+  look-around-free emulation of the underscore-emphasis regex), the Markdown scanner (`src/markdown.rs`), POSIX path
+  logic (`src/fsutil.rs`: `normpath`/`relpath`/`commonpath`/`resolve`, `fnmatch`, `unquote`), CPython-compatible JSON
+  serializer (`src/json.rs`) and `str`/`Path` semantics (`src/pytext.rs`).
+- Deliberate differences: long options must be spelled out in full (argparse's unambiguous-prefix abbreviation is reported
+  as `unrecognized arguments`).
+- Performance: **6.1×–7.0× faster** than v0.1.0 on a 640-file / 1.34 MB Markdown docs tree (`check` text/json/markdown,
+  `--fail-on medium`, `--ignore`, `--output`), and ~66× faster on `rules`/`version` startup (warm median of 3 runs,
+  parity-checked on every case).
+- Python packaging removed (`pyproject.toml`, `src/readme_link_check/`, pytest suite, `dist/`); the pytest suite was ported
+  to Rust unit + integration tests under `src/` and `tests/` (**62 tests**: 36 unit, 15 checker, 8 CLI, 3 example/self-check
+  dogfood). `examples/run_demo.sh` fallback switched from `python3 -m` to `target/release`/`cargo run`; example reports
+  regenerated with the v0.2.0 binary (only the version string changed). `ci/ci.yml` is now a Rust CI workflow; README
+  updated with Rust install, benchmark table and parity notes.
+
 ## [0.1.0] - 2026-12-29
 
 ### Added
@@ -40,3 +69,4 @@ All notable changes to this project are documented here. The format follows [Kee
   (Python 3.10–3.13, ruff, pytest, demo diff, build).
 
 [0.1.0]: https://github.com/partrita/readme-link-check/releases/tag/v0.1.0
+[0.2.0]: https://github.com/partrita/readme-link-check/releases/tag/v0.2.0
