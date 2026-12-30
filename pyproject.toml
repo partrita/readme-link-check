@@ -9,7 +9,7 @@ description = "Offline CI checker for README and Markdown docs: broken relative 
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
-authors = [{ name = "Kim Taeyun" }]
+authors = [{ name = "Taeyoon Kim" }]
 keywords = [
     "readme",
     "markdown",
